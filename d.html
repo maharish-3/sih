@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgRo-TeCh - Direct from Farm to You</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+        }
+        .hero-bg {
+            background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://placehold.co/1600x900/a3e635/1e293b?text=Fresh+Farm+Produce');
+            background-size: cover;
+            background-position: center;
+        }
+        .card, .feature-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        .card:hover, .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .modal, .toast {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .modal.hidden, .toast.hidden {
+            opacity: 0;
+            transform: scale(0.95);
+            pointer-events: none;
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4f46e5; /* indigo-600 */
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        .btn-primary {
+            @apply bg-green-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-green-700 transition-all transform hover:scale-105;
+        }
+        .cart-badge {
+            @apply absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-green-600"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.59a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+                <h1 class="text-2xl font-bold text-green-700">AgRo-TeCh</h1>
+            </div>
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="#features" class="text-slate-600 hover:text-green-700 transition" data-translate-key="navFeatures">Features</a>
+                <a href="#scanner" class="text-slate-600 hover:text-green-700 transition" data-translate-key="navScanner">Disease Scanner</a>
+                <a href="#farmers" class="text-slate-600 hover:text-green-700 transition" data-translate-key="navFarmers">For Farmers</a>
+                <a href="#customers" class="text-slate-600 hover:text-green-700 transition" data-translate-key="navCustomers">For Customers</a>
+            </div>
+            <div class="flex items-center gap-4">
+                <select id="language-switcher" class="bg-white border border-slate-300 rounded-md py-1 px-2 text-sm">
+                    <option value="en">English</option>
+                    <option value="hi">हिन्दी (Hindi)</option>
+                    <option value="ta">தமிழ் (Tamil)</option>
+                </select>
+                <button id="cart-button" class="relative open-modal text-slate-600 hover:text-green-700" data-modal-target="modal-cart">
+                    <i data-lucide="shopping-cart"></i>
+                    <span id="cart-item-count" class="cart-badge hidden">0</span>
+                </button>
+                <div id="auth-section">
+                    <button class="btn-primary open-modal" data-modal-target="modal-register" data-translate-key="getStarted">
+                        Get Started
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero-bg text-white">
+            <div class="container mx-auto px-6 py-24 md:py-32 text-center">
+                <h2 class="text-4xl md:text-6xl font-bold leading-tight mb-4" data-translate-key="heroTitle">Connecting Farms to Your Table</h2>
+                <p class="text-lg md:text-xl text-slate-200 max-w-3xl mx-auto mb-8" data-translate-key="heroSubtitle">Empowering farmers and delivering fresh, traceable produce directly to you. Fair prices, fresh food, and a stronger community.</p>
+                <div class="flex justify-center space-x-4">
+                    <a href="#products" class="bg-white text-green-700 font-bold py-3 px-6 rounded-lg shadow-lg hover:bg-slate-100 transition">Browse Fresh Produce</a>
+                    <a href="#scanner" class="bg-transparent border-2 border-white text-white font-bold py-3 px-6 rounded-lg hover:bg-white hover:text-green-700 transition">Scan Your Crop</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="py-16 bg-white">
+            <div class="container mx-auto px-6 text-center">
+                <h3 class="text-3xl font-bold mb-2" data-translate-key="whyChoose">Why Choose AgRo-TeCh?</h3>
+                <p class="text-slate-600 mb-12 max-w-2xl mx-auto" data-translate-key="whyChooseSubtitle">We're revolutionizing the agricultural supply chain with technology that benefits everyone.</p>
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div class="feature-card bg-slate-50 p-6 rounded-xl shadow-sm open-modal" data-modal-target="modal-direct-access">
+                        <div class="bg-green-100 text-green-600 rounded-full p-3 w-16 h-16 mx-auto mb-4 flex items-center justify-center"><i data-lucide="users"></i></div>
+                        <h4 class="text-xl font-semibold mb-2" data-translate-key="feature1Title">Direct Farmer Access</h4>
+                        <p class="text-slate-500" data-translate-key="feature1Desc">Connect with and buy from a network of local farmers in your area.</p>
+                    </div>
+                    <div class="feature-card bg-slate-50 p-6 rounded-xl shadow-sm open-modal" data-modal-target="modal-fair-pricing">
+                        <div class="bg-green-100 text-green-600 rounded-full p-3 w-16 h-16 mx-auto mb-4 flex items-center justify-center"><i data-lucide="bar-chart-2"></i></div>
+                        <h4 class="text-xl font-semibold mb-2" data-translate-key="feature2Title">AI-Driven Fair Pricing</h4>
+                        <p class="text-slate-500" data-translate-key="feature2Desc">Our AI suggests fair market prices, eliminating exploitation and creating a transparent marketplace.</p>
+                    </div>
+                    <div class="feature-card bg-slate-50 p-6 rounded-xl shadow-sm open-modal" data-modal-target="modal-voice-support">
+                        <div class="bg-green-100 text-green-600 rounded-full p-3 w-16 h-16 mx-auto mb-4 flex items-center justify-center"><i data-lucide="mic"></i></div>
+                        <h4 class="text-xl font-semibold mb-2" data-translate-key="feature3Title">Voice & Local Language</h4>
+                        <p class="text-slate-500" data-translate-key="feature3Desc">Farmers can use voice commands in their regional language to manage their products with ease.</p>
+                    </div>
+                    <div class="feature-card bg-slate-50 p-6 rounded-xl shadow-sm open-modal" data-modal-target="modal-disease-scanner-info">
+                        <div class="bg-green-100 text-green-600 rounded-full p-3 w-16 h-16 mx-auto mb-4 flex items-center justify-center"><i data-lucide="scan-line"></i></div>
+                        <h4 class="text-xl font-semibold mb-2" data-translate-key="feature4Title">AI Crop Disease Scanner</h4>
+                        <p class="text-slate-500" data-translate-key="feature4Desc">Instantly identify crop diseases with a photo and get recommendations for treatment.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="products" class="py-16">
+            <div class="container mx-auto px-6">
+                <h3 class="text-3xl font-bold text-center mb-12" data-translate-key="freshFromFarms">Fresh from Our Farms</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                    <div class="card bg-white rounded-lg shadow-md overflow-hidden" data-id="1" data-name="Fresh Tomatoes" data-price="40">
+                        <img src="https://placehold.co/400x300/f87171/ffffff?text=Tomatoes" alt="Tomatoes" class="w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h4 class="font-bold text-lg" data-translate-key="product1Name">Fresh Tomatoes</h4>
+                            <p class="text-slate-600 font-semibold">₹40 / kg</p>
+                            <div class="flex items-center mt-2"><img src="https://placehold.co/40x40/34d399/ffffff?text=R" alt="Farmer" class="w-8 h-8 rounded-full mr-2"><span class="text-sm text-slate-500">Ramesh K.</span></div>
+                            <button class="add-to-cart-btn w-full mt-4 btn-primary" data-translate-key="addToCart">Add to Cart</button>
+                        </div>
+                    </div>
+                     <div class="card bg-white rounded-lg shadow-md overflow-hidden" data-id="2" data-name="Organic Carrots" data-price="60">
+                        <img src="https://placehold.co/400x300/fb923c/ffffff?text=Carrots" alt="Carrots" class="w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h4 class="font-bold text-lg">Organic Carrots</h4>
+                            <p class="text-slate-600 font-semibold">₹60 / kg</p>
+                            <div class="flex items-center mt-2"><img src="https://placehold.co/40x40/60a5fa/ffffff?text=S" alt="Farmer" class="w-8 h-8 rounded-full mr-2"><span class="text-sm text-slate-500">Sita Devi</span></div>
+                            <button class="add-to-cart-btn w-full mt-4 btn-primary" data-translate-key="addToCart">Add to Cart</button>
+                        </div>
+                    </div>
+                     <div class="card bg-white rounded-lg shadow-md overflow-hidden" data-id="3" data-name="Leafy Spinach" data-price="25">
+                        <img src="https://placehold.co/400x300/4ade80/ffffff?text=Spinach" alt="Spinach" class="w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h4 class="font-bold text-lg">Leafy Spinach</h4>
+                            <p class="text-slate-600 font-semibold">₹25 / bunch</p>
+                            <div class="flex items-center mt-2"><img src="https://placehold.co/40x40/c084fc/ffffff?text=M" alt="Farmer" class="w-8 h-8 rounded-full mr-2"><span class="text-sm text-slate-500">Mani R.</span></div>
+                            <button class="add-to-cart-btn w-full mt-4 btn-primary" data-translate-key="addToCart">Add to Cart</button>
+                        </div>
+                    </div>
+                     <div class="card bg-white rounded-lg shadow-md overflow-hidden" data-id="4" data-name="Hill Potatoes" data-price="35">
+                        <img src="https://placehold.co/400x300/facc15/ffffff?text=Potatoes" alt="Potatoes" class="w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h4 class="font-bold text-lg">Hill Potatoes</h4>
+                            <p class="text-slate-600 font-semibold">₹35 / kg</p>
+                            <div class="flex items-center mt-2"><img src="https://placehold.co/40x40/f87171/ffffff?text=V" alt="Farmer" class="w-8 h-8 rounded-full mr-2"><span class="text-sm text-slate-500">Viji P.</span></div>
+                            <button class="add-to-cart-btn w-full mt-4 btn-primary" data-translate-key="addToCart">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="scanner" class="py-16 bg-white">
+            <div class="container mx-auto px-6">
+                <div class="bg-gradient-to-br from-green-600 to-green-800 rounded-2xl p-8 md:p-12 text-white flex flex-col lg:flex-row items-center gap-8 shadow-xl">
+                    <div class="lg:w-1/2 text-center lg:text-left">
+                        <h3 class="text-3xl font-bold mb-4" data-translate-key="scannerTitle">Advanced Disease Scanner</h3>
+                        <p class="mb-6" data-translate-key="scannerDesc">Select your crop, upload a photo of a leaf, and our AI will detect potential diseases.</p>
+                         <div class="mb-4">
+                            <label for="cropType" class="block mb-2 font-medium" data-translate-key="selectCrop">Select Crop Type:</label>
+                            <select id="cropType" class="w-full p-3 rounded-lg text-slate-800 focus:ring-2 focus:ring-lime-300 focus:outline-none">
+                                <option value="tomato">Tomato</option>
+                                <option value="potato">Potato</option>
+                                <option value="rice">Rice</option>
+                                <option value="maize">Maize (Corn)</option>
+                                <option value="grape">Grape</option>
+                            </select>
+                        </div>
+                        <label for="cropImage" class="cursor-pointer bg-white text-green-700 font-bold py-3 px-6 rounded-lg shadow-lg hover:bg-slate-100 transition inline-block transform hover:scale-105" data-translate-key="uploadPhoto">Upload a Photo</label>
+                        <input type="file" id="cropImage" class="hidden" accept="image/*">
+                    </div>
+                    <div class="lg:w-1/2 w-full bg-slate-50/20 backdrop-blur-sm rounded-xl p-6 min-h-[300px] flex flex-col justify-center items-center">
+                        <div id="scannerPlaceholder"><i data-lucide="image-up" class="w-16 h-16 text-white/50 mb-4"></i><p class="text-center text-white/70" data-translate-key="scannerPlaceholder">Analysis results will appear here.</p></div>
+                        <div id="scannerLoader" class="hidden loader"></div>
+                        <div id="scannerResult" class="hidden w-full"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="farmers" class="py-16">
+            <div class="container mx-auto px-6"><div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div class="bg-white p-8 rounded-lg shadow-md">
+                        <h3 class="text-2xl font-bold mb-4" data-translate-key="empoweringFarmers">Empowering Our Farmers</h3>
+                        <p class="text-slate-600 mb-6" data-translate-key="empoweringFarmersDesc">Join our network to get fair prices, access a wider market, and use tools that help you grow more. We provide voice assistance, offline support, and easy payment options.</p>
+                        <button class="open-modal btn-primary" data-modal-target="modal-farm-register" data-translate-key="registerFarm">Register Your Farm</button>
+                    </div>
+                    <div id="customers" class="bg-white p-8 rounded-lg shadow-md">
+                        <h3 class="text-2xl font-bold mb-4" data-translate-key="freshnessCustomers">Freshness for Our Customers</h3>
+                        <p class="text-slate-600 mb-6" data-translate-key="freshnessCustomersDesc">Get access to the freshest, organic, and traceable produce directly from local farms. Know your farmer, eat healthy, and support the local community.</p>
+                        <button class="open-modal bg-indigo-600 text-white font-bold py-3 px-6 rounded-lg shadow-md hover:bg-indigo-700 transition" data-modal-target="modal-register" data-translate-key="startShopping">Start Shopping</button>
+                    </div>
+                </div></div>
+        </section>
+    </main>
+    
+    <div id="modal-register" class="modal hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-md p-8 relative">
+            <button class="modal-close absolute top-4 right-4 text-slate-500 hover:text-slate-800"><i data-lucide="x"></i></button>
+            <h3 class="text-2xl font-bold mb-2 text-center text-green-700" data-translate-key="loginTitle">Login to AgRo-TeCh</h3>
+            <p class="text-slate-500 text-center mb-6" data-translate-key="loginSubtitle">Enter your credentials below.</p>
+            <form id="login-form">
+                <div class="mb-4">
+                    <label class="block text-slate-700 mb-1" for="username" data-translate-key="usernameLabel">Username</label>
+                    <input class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" type="text" id="username" data-translate-placeholder-key="usernamePlaceholder">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-slate-700 mb-1" for="password" data-translate-key="passwordLabel">Password</label>
+                    <input class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" type="password" id="password" placeholder="••••••••">
+                </div>
+                <div id="login-error" class="text-red-500 text-sm text-center mb-4 h-4"></div>
+                <button type="submit" class="w-full btn-primary" data-translate-key="loginButton">Log In</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="modal-farm-register" class="modal hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-md p-8 relative">
+            <button class="modal-close absolute top-4 right-4 text-slate-500 hover:text-slate-800"><i data-lucide="x"></i></button>
+            <h3 class="text-2xl font-bold mb-2 text-center text-green-700" data-translate-key="registerFarmTitle">Register Your Farm</h3>
+            <p class="text-slate-500 text-center mb-6" data-translate-key="registerFarmSubtitle">Fill in the details to join our network.</p>
+            <form id="farm-register-form">
+                <div class="mb-4">
+                    <label class="block text-slate-700 mb-1" for="farmerName" data-translate-key="farmerName">Farmer Name</label>
+                    <input class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" type="text" id="farmerName" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-slate-700 mb-1" for="farmName" data-translate-key="farmName">Farm Name</label>
+                    <input class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" type="text" id="farmName" required>
+                </div>
+                 <div class="mb-4">
+                    <label class="block text-slate-700 mb-1" for="phone" data-translate-key="phone">Phone Number</label>
+                    <input class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" type="tel" id="phone" required>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-slate-700 mb-1" for="location" data-translate-key="location">Location / Address</label>
+                    <input class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" type="text" id="location" required>
+                </div>
+                <button type="submit" class="w-full btn-primary" data-translate-key="submitRegistration">Submit Registration</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-cart" class="modal hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-2xl">
+            <div class="p-6 border-b flex justify-between items-center">
+                 <h3 class="text-2xl font-bold text-green-700 flex items-center gap-2"><i data-lucide="shopping-cart"></i> <span data-translate-key="yourCart">Your Shopping Cart</span></h3>
+                <button class="modal-close text-slate-500 hover:text-slate-800"><i data-lucide="x"></i></button>
+            </div>
+            <div id="cart-items-container" class="p-6 max-h-[60vh] overflow-y-auto">
+                </div>
+            <div class="p-6 bg-slate-50 rounded-b-lg">
+                <div class="flex justify-between items-center font-bold text-xl mb-4">
+                    <span data-translate-key="total">Total:</span>
+                    <span id="cart-total-price">₹0.00</span>
+                </div>
+                <button class="w-full bg-indigo-600 text-white font-bold py-3 px-6 rounded-lg shadow-md hover:bg-indigo-700 transition" data-translate-key="checkout">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="modal-direct-access" class="modal hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-2xl">
+             <div class="p-6 border-b flex justify-between items-center">
+                <h3 class="text-2xl font-bold text-green-700" data-translate-key="farmersNearYou">Farmers Near You</h3>
+                <button class="modal-close text-slate-500 hover:text-slate-800"><i data-lucide="x"></i></button>
+             </div>
+             <div id="farmer-list-container" class="p-6 max-h-[60vh] overflow-y-auto space-y-4">
+                </div>
+        </div>
+    </div>
+
+    <div id="modal-fair-pricing" class="modal hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4"><div class="bg-white rounded-lg shadow-2xl w-full max-w-lg p-6 relative"><button class="modal-close absolute top-4 right-4 text-slate-500 hover:text-slate-800"><i data-lucide="x"></i></button><h3 class="text-2xl font-bold mb-4 text-green-700" data-translate-key="feature2Title">AI-Driven Fair Pricing</h3><p class="text-slate-600 mb-4" data-translate-key="modalFairPricingDesc">Our platform uses an AI model that analyzes market data to suggest a fair price. This ensures transparency and helps farmers get the best value. Try the simulation:</p><div class="bg-slate-50 p-4 rounded-lg"><label for="crop-input" class="font-semibold" data-translate-key="enterCropName">Enter Crop Name:</label><input type="text" id="crop-input" class="w-full p-2 border rounded mt-1 mb-2" data-translate-placeholder-key="cropPlaceholder"><button id="price-check-btn" class="w-full btn-primary">Get AI Price</button><div id="price-result" class="mt-2 text-center h-6"></div></div></div></div>
+    
+    <div id="modal-voice-support" class="modal hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4"><div class="bg-white rounded-lg shadow-2xl w-full max-w-lg p-6 relative"><button class="modal-close absolute top-4 right-4 text-slate-500 hover:text-slate-800"><i data-lucide="x"></i></button><h3 class="text-2xl font-bold mb-4 text-green-700" data-translate-key="feature3Title">Voice & Local Language Support</h3><div class="mb-4"><label for="language-select-voice" class="block text-slate-700 mb-1" data-translate-key="selectLang">Select Language:</label><select id="language-select-voice" class="w-full p-2 border rounded-lg"><option value="en-US">English</option><option value="ta-IN">தமிழ் (Tamil)</option><option value="hi-IN">हिन्दी (Hindi)</option></select></div><p id="voice-text" class="text-slate-600 mb-4 h-24"></p><button id="speak-btn" class="flex items-center gap-2 bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 transition"><i data-lucide="volume-2"></i><span data-translate-key="listenToThis">Listen to this</span></button></div></div>
+    
+    <div id="modal-disease-scanner-info" class="modal hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4"><div class="bg-white rounded-lg shadow-2xl w-full max-w-lg p-6 relative"><button class="modal-close absolute top-4 right-4 text-slate-500 hover:text-slate-800"><i data-lucide="x"></i></button><h3 class="text-2xl font-bold mb-4 text-green-700" data-translate-key="feature4Title">AI Crop Disease Scanner</h3><p class="text-slate-600 mb-4" data-translate-key="modalScannerDesc">This modal explains how the scanner works. The actual tool is on the main page. Click below to try it!</p><button id="go-to-scanner-btn" class="w-full btn-primary" data-translate-key="goToScanner">Go to Disease Scanner</button></div></div>
+    
+    <div id="toast-notification" class="toast hidden fixed bottom-5 right-5 bg-green-600 text-white py-3 px-5 rounded-lg shadow-lg flex items-center gap-2">
+        <i data-lucide="check-circle"></i> <span data-translate-key="toastAddedToCart">Item added to cart!</span>
+    </div>
+
+    <footer class="bg-slate-800 text-white">
+        <div class="container mx-auto px-6 py-8 text-center">
+            <p data-translate-key="footerRights">© 2025 AgRo-TeCh. A project for the Smart India Hackathon.</p>
+            <p class="text-slate-400 text-sm mt-2" data-translate-key="footerTagline">Built with ❤️ to empower Indian agriculture.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+
+            // --- APP STATE ---
+            let cart = [];
+
+            // --- TRANSLATION ENGINE ---
+            const translations = {
+                navFeatures: { en: "Features", hi: "विशेषताएँ", ta: "அம்சங்கள்" },
+                navScanner: { en: "Disease Scanner", hi: "रोग स्कैनर", ta: "நோய் ஸ்கேனர்" },
+                navFarmers: { en: "For Farmers", hi: "किसानों के लिए", ta: "விவசாயிகளுக்கு" },
+                navCustomers: { en: "For Customers", hi: "ग्राहकों के लिए", ta: "வாடிக்கையாளர்களுக்கு" },
+                getStarted: { en: "Get Started", hi: "शुरू करें", ta: "தொடங்கவும்" },
+                heroTitle: { en: "Connecting Farms to Your Table", hi: "खेतों को आपकी मेज से जोड़ना", ta: "பண்ணைகளை உங்கள் மேசைக்கு இணைக்கிறது" },
+                heroSubtitle: { en: "Empowering farmers and delivering fresh, traceable produce directly to you. Fair prices, fresh food, and a stronger community.", hi: "किसानों को सशक्त बनाना और आप तक सीधे ताजा, पता लगाने योग्य उपज पहुंचाना। उचित मूल्य, ताजा भोजन और एक मजबूत समुदाय।", ta: "விவசாயிகளுக்கு அதிகாரம் அளித்தல் மற்றும் புதிய, கண்டுபிடிக்கக்கூடிய விளைபொருட்களை நேரடியாக உங்களுக்கு வழங்குதல். நியாயமான விலைகள், புதிய உணவு மற்றும் ஒரு வலுவான சமூகம்." },
+                browseProduce: { en: "Browse Fresh Produce", hi: "ताजा उपज ब्राउज़ करें", ta: "புதிய விளைபொருட்களை உலாவுக" },
+                scanCrop: { en: "Scan Your Crop", hi: "अपनी फसल स्कैन करें", ta: "உங்கள் பயிரை ஸ்கேன் செய்யுங்கள்" },
+                whyChoose: { en: "Why Choose AgRo-TeCh?", hi: "एग्रो-टेक क्यों चुनें?", ta: "ஏன் அக்ரோ-டெக் தேர்வு செய்ய வேண்டும்?" },
+                whyChooseSubtitle: { en: "We're revolutionizing the agricultural supply chain with technology that benefits everyone.", hi: "हम प्रौद्योगिकी के साथ कृषि आपूर्ति श्रृंखला में क्रांति ला रहे हैं जिससे सभी को लाभ होता है।", ta: "அனைவருக்கும் பயனளிக்கும் தொழில்நுட்பத்துடன் விவசாய விநியோகச் சங்கிலியில் நாங்கள் புரட்சி செய்கிறோம்." },
+                feature1Title: { en: "Direct Farmer Access", hi: "प्रत्यक्ष किसान पहुँच", ta: "நேரடி விவசாயி அணுகல்" },
+                feature1Desc: { en: "Connect with and buy from a network of local farmers in your area.", hi: "अपने क्षेत्र के स्थानीय किसानों के नेटवर्क से जुड़ें और खरीदें।", ta: "உங்கள் பகுதியில் உள்ள உள்ளூர் விவசாயிகளின் நெட்வொர்க்குடன் இணைந்து வாங்கவும்." },
+                feature2Title: { en: "AI-Driven Fair Pricing", hi: "एआई-चालित उचित मूल्य निर्धारण", ta: "AI-இயங்கும் நியாயமான விலை நிர்ணயம்" },
+                feature2Desc: { en: "Our AI suggests fair market prices, eliminating exploitation and creating a transparent marketplace.", hi: "हमारा एआई उचित बाजार कीमतों का सुझाव देता है, शोषण को समाप्त करता है और एक पारदर्शी बाज़ार बनाता है।", ta: "எங்கள் AI நியாயமான சந்தை விலைகளைப் பரிந்துரைக்கிறது, சுரண்டலை நீக்குகிறது மற்றும் ஒரு வெளிப்படையான சந்தையை உருவாக்குகிறது." },
+                feature3Title: { en: "Voice & Local Language", hi: "आवाज और स्थानीय भाषा", ta: "குரல் மற்றும் உள்ளூர் மொழி" },
+                feature3Desc: { en: "Farmers can use voice commands in their regional language to manage their products with ease.", hi: "किसान आसानी से अपने उत्पादों का प्रबंधन करने के लिए अपनी क्षेत्रीय भाषा में वॉयस कमांड का उपयोग कर सकते हैं।", ta: "விவசாயிகள் தங்கள் பிராந்திய மொழியில் குரல் கட்டளைகளைப் பயன்படுத்தி தங்கள் தயாரிப்புகளை எளிதாக நிர்விக்கலாம்." },
+                feature4Title: { en: "AI Crop Disease Scanner", hi: "एआई फसल रोग स्कैनर", ta: "AI பயிர் நோய் ஸ்கேனர்" },
+                feature4Desc: { en: "Instantly identify crop diseases with a photo and get recommendations for treatment.", hi: "एक तस्वीर के साथ तुरंत फसल रोगों की पहचान करें और उपचार के लिए सिफारिशें प्राप्त करें।", ta: "ஒரு புகைப்படத்துடன் உடனடியாக பயிர் நோய்களைக் கண்டறிந்து சிகிச்சைக்கான பரிந்துரைகளைப் பெறுங்கள்." },
+                freshFromFarms: { en: "Fresh from Our Farms", hi: "हमारे खेतों से ताजा", ta: "எங்கள் பண்ணைகளிலிருந்து புதியது" },
+                product1Name: { en: "Fresh Tomatoes", hi: "ताजा टमाटर", ta: "புதிய தக்காளி" },
+                addToCart: { en: "Add to Cart", hi: "कार्ट में डालें", ta: "வண்டியில் சேர்" },
+                scannerTitle: { en: "Advanced Disease Scanner", hi: "उन्नत रोग स्कैनर", ta: "மேம்பட்ட நோய் ஸ்கேனர்" },
+                scannerDesc: { en: "Select your crop, upload a photo of a leaf, and our AI will detect potential diseases.", hi: "अपनी फसल का चयन करें, एक पत्ते की तस्वीर अपलोड करें, और हमारा एआई संभावित बीमारियों का पता लगाएगा।", ta: "உங்கள் பயிரைத் தேர்ந்தெடுத்து, ஒரு இலையின் புகைப்படத்தைப் பதிவேற்றவும், எங்கள் AI சாத்தியமான நோய்களைக் கண்டறியும்." },
+                selectCrop: { en: "Select Crop Type:", hi: "फसल का प्रकार चुनें:", ta: "பயிர் வகையைத் தேர்ந்தெடுக்கவும்:" },
+                uploadPhoto: { en: "Upload a Photo", hi: "फोटो अपलोड करें", ta: "புகைப்படத்தைப் பதிவேற்றவும்" },
+                scannerPlaceholder: { en: "Analysis results will appear here.", hi: "विश्लेषण के परिणाम यहां दिखाई देंगे।", ta: "பகுப்பாய்வு முடிவுகள் இங்கே தோன்றும்." },
+                empoweringFarmers: { en: "Empowering Our Farmers", hi: "हमारे किसानों को सशक्त बनाना", ta: "எங்கள் விவசாயிகளுக்கு அதிகாரம் அளித்தல்" },
+                empoweringFarmersDesc: { en: "Join our network to get fair prices, access a wider market, and use tools that help you grow more. We provide voice assistance, offline support, and easy payment options.", hi: "उचित मूल्य प्राप्त करने, व्यापक बाजार तक पहुंचने और आपको अधिक विकसित करने में मदद करने वाले उपकरणों का उपयोग करने के लिए हमारे नेटवर्क से जुड़ें। हम आवाज सहायता, ऑफ़लाइन समर्थन और आसान भुगतान विकल्प प्रदान करते हैं।", ta: "நியாயமான விலைகளைப் பெற, பரந்த சந்தையை அணுக, மேலும் வளர உதவும் கருவிகளைப் பயன்படுத்த எங்கள் நெட்வொர்க்கில் சேரவும். நாங்கள் குரல் உதவி, ஆஃப்லைன் ஆதரவு மற்றும் எளிதான கட்டண விருப்பங்களை வழங்குகிறோம்." },
+                registerFarm: { en: "Register Your Farm", hi: "अपना खेत पंजीकृत करें", ta: "உங்கள் பண்ணையை பதிவு செய்யுங்கள்" },
+                freshnessCustomers: { en: "Freshness for Our Customers", hi: "हमारे ग्राहकों के लिए ताजगी", ta: "எங்கள் வாடிக்கையாளர்களுக்கு புத்துணர்ச்சி" },
+                freshnessCustomersDesc: { en: "Get access to the freshest, organic, and traceable produce directly from local farms. Know your farmer, eat healthy, and support the local community.", hi: "स्थानीय खेतों से सीधे सबसे ताज़ी, जैविक और पता लगाने योग्य उपज तक पहुँच प्राप्त करें। अपने किसान को जानें, स्वस्थ खाएं और स्थानीय समुदाय का समर्थन करें।", ta: "உள்ளூர் பண்ணைகளிலிருந்து நேரடியாக புதிய, கரிம மற்றும் கண்டுபிடிக்கக்கூடிய விளைபொருட்களை அணுகவும். உங்கள் விவசாயியை அறிந்து கொள்ளுங்கள், ஆரோக்கியமாக சாப்பிடுங்கள் மற்றும் உள்ளூர் சமூகத்தை ஆதரிக்கவும்." },
+                startShopping: { en: "Start Shopping", hi: "खरीदारी शुरू करें", ta: "ஷாப்பிங் தொடங்கவும்" },
+                loginTitle: { en: "Login to AgRo-TeCh", hi: "एग्रो-टेक में लॉगिन करें", ta: "அக்ரோ-டெக்கில் உள்நுழைக" },
+                loginSubtitle: { en: "Enter your credentials below.", hi: "नीचे अपनी साख दर्ज करें।", ta: "கீழே உங்கள் நற்சான்றிதழ்களை உள்ளிடவும்." },
+                usernameLabel: { en: "Username", hi: "उपयोगकर्ता नाम", ta: "பயனர்பெயர்" },
+                usernamePlaceholder: { en: "e.g., 1111", hi: "जैसे, 1111", ta: "எ.கா., 1111" },
+                passwordLabel: { en: "Password", hi: "पासवर्ड", ta: "கடவுச்சொல்" },
+                loginButton: { en: "Log In", hi: "लॉग इन करें", ta: "உள்நுழையவும்" },
+                registerFarmTitle: { en: "Register Your Farm", hi: "अपना खेत पंजीकृत करें", ta: "உங்கள் பண்ணையை பதிவு செய்யுங்கள்" },
+                registerFarmSubtitle: { en: "Fill in the details to join our network.", hi: "हमारे नेटवर्क में शामिल होने के लिए विवरण भरें।", ta: "எங்கள் நெட்வொர்க்கில் சேர விவரங்களை நிரப்பவும்." },
+                farmerName: { en: "Farmer Name", hi: "किसान का नाम", ta: "விவசாயி பெயர்" },
+                farmName: { en: "Farm Name", hi: "खेत का नाम", ta: "பண்ணை பெயர்" },
+                phone: { en: "Phone Number", hi: "फ़ोन नंबर", ta: "தொலைபேசி எண்" },
+                location: { en: "Location / Address", hi: "स्थान / पता", ta: "இடம் / முகவரி" },
+                submitRegistration: { en: "Submit Registration", hi: "पंजीकरण जमा करें", ta: "பதிவைச் சமர்ப்பிக்கவும்" },
+                yourCart: { en: "Your Shopping Cart", hi: "आपकी खरीदारी की टोकरी", ta: "உங்கள் ஷாப்பிங் கார்ட்" },
+                cartEmpty: { en: "Your cart is empty.", hi: "आपकी टोकरी खाली है।", ta: "உங்கள் வண்டி காலியாக உள்ளது." },
+                total: { en: "Total:", hi: "कुल:", ta: "மொத்தம்:" },
+                checkout: { en: "Proceed to Checkout", hi: "चेकआउट के लिए आगे बढ़ें", ta: "செக் அவுட்டுக்குச் செல்லவும்" },
+                farmersNearYou: { en: "Farmers Near You", hi: "आपके आस-पास के किसान", ta: "உங்களுக்கு அருகிலுள்ள விவசாயிகள்" },
+                modalDirectAccessDesc: { en: "This feature connects farmers directly with consumers. Here's a sample view of what a customer sees:", hi: "यह सुविधा किसानों को सीधे उपभोक्ताओं से जोड़ती है। यहाँ एक ग्राहक जो देखता है उसका एक नमूना दृश्य है:", ta: "இந்த அம்சம் விவசாயிகளை நுகர்வோருடன் நேரடியாக இணைக்கிறது. ஒரு வாடிக்கையாளர் பார்ப்பதன் மாதிரி இங்கே:" },
+                modalFairPricingDesc: { en: "Our platform uses an AI model that analyzes market data to suggest a fair price. This ensures transparency and helps farmers get the best value. Try the simulation:", hi: "हमारा प्लेटफ़ॉर्म एक AI मॉडल का उपयोग करता है जो उचित मूल्य का सुझाव देने के लिए बाज़ार डेटा का विश्लेषण करता है। यह पारदर्शिता सुनिश्चित करता है और किसानों को सर्वोत्तम मूल्य प्राप्त करने में मदद करता है। सिमुलेशन का प्रयास करें:", ta: "எங்கள் தளம் ஒரு AI மாதிரியைப் பயன்படுத்துகிறது, இது நியாயமான விலையைப் பரிந்துரைக்க சந்தைத் தரவை பகுப்பாய்வு செய்கிறது. இது வெளிப்படைத்தன்மையை உறுதிசெய்கிறது மற்றும் விவசாயிகள் சிறந்த மதிப்பைப் பெற உதவுகிறது. உருவகப்படுத்துதலை முயற்சிக்கவும்:" },
+                enterCropName: { en: "Enter Crop Name:", hi: "फसल का नाम दर्ज करें:", ta: "பயிர் பெயரை உள்ளிடவும்:" },
+                cropPlaceholder: { en: "e.g., Tomato", hi: "जैसे, टमाटर", ta: "எ.கா., தக்காளி" },
+                getAIPrice: { en: "Get AI Price", hi: "एआई मूल्य प्राप्त करें", ta: "AI விலையைப் பெறுங்கள்" },
+                selectLang: { en: "Select Language:", hi: "भाषा चुनें:", ta: "மொழியைத் தேர்ந்தெடுக்கவும்:" },
+                listenToThis: { en: "Listen to this", hi: "इसे सुनें", ta: "இதைக் கேளுங்கள்" },
+                modalScannerDesc: { en: "This modal explains how the scanner works. The actual tool is on the main page. Click below to try it!", hi: "यह मोडल बताता है कि स्कैनर कैसे काम करता है। असली टूल मुख्य पेज पर है। इसे आज़माने के लिए नीचे क्लिक करें!", ta: "ஸ்கேனர் எவ்வாறு செயல்படுகிறது என்பதை இந்த மோடல் விளக்குகிறது. உண்மையான கருவி பிரதான பக்கத்தில் உள்ளது. முயற்சி செய்ய கீழே கிளிக் செய்யவும்!" },
+                goToScanner: { en: "Go to Disease Scanner", hi: "रोग स्कैनर पर जाएं", ta: "நோய் ஸ்கேனருக்குச் செல்லவும்" },
+                toastAddedToCart: { en: "Item added to cart!", hi: "आइटम कार्ट में जोड़ा गया!", ta: "பொருள் வண்டியில் சேர்க்கப்பட்டது!" },
+                footerRights: { en: "© 2025 AgRo-TeCh. A project for the Smart India Hackathon.", hi: "© 2025 एग्रो-टेक। स्मार्ट इंडिया हैकथॉन के लिए एक परियोजना।", ta: "© 2025 அக்ரோ-டெக். ஸ்மார்ட் இந்தியா ஹேக்கத்தானுக்கான ஒரு திட்டம்." },
+                footerTagline: { en: "Built with ❤️ to empower Indian agriculture.", hi: "भारतीय कृषि को सशक्त बनाने के लिए ❤️ के साथ बनाया गया।", ta: "இந்திய விவசாயத்தை மேம்படுத்துவதற்காக ❤️ உடன் கட்டப்பட்டது." },
+            };
+            const languageSwitcher = document.getElementById('language-switcher');
+            const setLanguage = (lang) => {
+                document.querySelectorAll('[data-translate-key]').forEach(element => {
+                    const key = element.dataset.translateKey;
+                    if (translations[key] && translations[key][lang]) {
+                        element.textContent = translations[key][lang];
+                    }
+                });
+                document.querySelectorAll('[data-translate-placeholder-key]').forEach(element => {
+                    const key = element.dataset.translatePlaceholderKey;
+                     if (translations[key] && translations[key][lang]) {
+                        element.placeholder = translations[key][lang];
+                    }
+                });
+                document.documentElement.lang = lang;
+                localStorage.setItem('preferredLanguage', lang);
+                languageSwitcher.value = lang;
+            };
+            languageSwitcher.addEventListener('change', (event) => setLanguage(event.target.value));
+            
+            // --- GENERIC MODAL LOGIC ---
+            const openModal = (modal) => { if(modal) { modal.classList.remove('hidden'); document.body.style.overflow = 'hidden'; } }
+            const closeModal = (modal) => { if(modal) { modal.classList.add('hidden'); document.body.style.overflow = 'auto'; } }
+            document.querySelectorAll('.open-modal').forEach(button => {
+                button.addEventListener('click', () => {
+                    const modal = document.getElementById(button.dataset.modalTarget);
+                    // Special case for cart: always update before opening
+                    if (button.dataset.modalTarget === 'modal-cart') {
+                        updateCartDisplay();
+                    }
+                    openModal(modal);
+                });
+            });
+            document.querySelectorAll('.modal-close').forEach(button => button.addEventListener('click', () => closeModal(button.closest('.modal'))));
+            document.querySelectorAll('.modal').forEach(modal => modal.addEventListener('click', e => { if(e.target === modal) { closeModal(modal); } }));
+            
+            // --- SHOPPING CART LOGIC ---
+            const cartItemCountEl = document.getElementById('cart-item-count');
+            const cartItemsContainer = document.getElementById('cart-items-container');
+            const cartTotalPriceEl = document.getElementById('cart-total-price');
+
+            function addToCart(product) {
+                const existingItem = cart.find(item => item.id === product.id);
+                if (existingItem) {
+                    existingItem.quantity++;
+                } else {
+                    cart.push({ ...product, quantity: 1 });
+                }
+                showToast();
+                updateCartBadge();
+            }
+
+            function changeQuantity(productId, change) {
+                const item = cart.find(item => item.id === productId);
+                if (item) {
+                    item.quantity += change;
+                    if (item.quantity <= 0) {
+                        removeFromCart(productId);
+                    } else {
+                         updateCartDisplay();
+                    }
+                }
+            }
+
+            function removeFromCart(productId) {
+                cart = cart.filter(item => item.id !== productId);
+                updateCartDisplay();
+            }
+            
+            function updateCartBadge() {
+                const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+                if (totalItems > 0) {
+                    cartItemCountEl.textContent = totalItems;
+                    cartItemCountEl.classList.remove('hidden');
+                } else {
+                    cartItemCountEl.classList.add('hidden');
+                }
+            }
+            
+            function updateCartDisplay() {
+                cartItemsContainer.innerHTML = '';
+                if (cart.length === 0) {
+                    cartItemsContainer.innerHTML = `<p class="text-slate-500 text-center" data-translate-key="cartEmpty">Your cart is empty.</p>`;
+                } else {
+                    let total = 0;
+                    cart.forEach(item => {
+                        const itemEl = document.createElement('div');
+                        itemEl.className = 'flex items-center justify-between py-3 border-b';
+                        itemEl.innerHTML = `
+                            <div class="w-1/2">
+                                <p class="font-bold">${item.name}</p>
+                                <p class="text-sm text-slate-500">₹${item.price.toFixed(2)}</p>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <button class="quantity-change bg-slate-200 rounded-full w-6 h-6 flex items-center justify-center" data-id="${item.id}" data-change="-1">-</button>
+                                <span class="font-semibold w-8 text-center">${item.quantity}</span>
+                                <button class="quantity-change bg-slate-200 rounded-full w-6 h-6 flex items-center justify-center" data-id="${item.id}" data-change="1">+</button>
+                            </div>
+                            <button class="remove-item text-red-500 hover:text-red-700" data-id="${item.id}"><i data-lucide="trash-2" class="w-5 h-5"></i></button>
+                        `;
+                        cartItemsContainer.appendChild(itemEl);
+                        total += item.price * item.quantity;
+                    });
+                    cartTotalPriceEl.textContent = `₹${total.toFixed(2)}`;
+                }
+                updateCartBadge();
+                lucide.createIcons();
+                setLanguage(localStorage.getItem('preferredLanguage') || 'en'); // Re-apply translations
+            }
+            
+            // Event Delegation for cart and product buttons
+            document.body.addEventListener('click', (e) => {
+                const addToCartBtn = e.target.closest('.add-to-cart-btn');
+                const quantityChangeBtn = e.target.closest('.quantity-change');
+                const removeItemBtn = e.target.closest('.remove-item');
+
+                if (addToCartBtn) {
+                    const card = addToCartBtn.closest('.card');
+                    addToCart({
+                        id: card.dataset.id,
+                        name: card.dataset.name,
+                        price: parseFloat(card.dataset.price)
+                    });
+                }
+                if (quantityChangeBtn) {
+                    const { id, change } = quantityChangeBtn.dataset;
+                    changeQuantity(id, parseInt(change));
+                }
+                if (removeItemBtn) {
+                    removeFromCart(removeItemBtn.dataset.id);
+                }
+            });
+
+            // --- USER LOGIN & REGISTRATION ---
+            document.getElementById('login-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                // ... login logic ...
+                closeModal(document.getElementById('modal-register'));
+                document.getElementById('auth-section').innerHTML = `<span class="font-semibold text-green-700">Welcome, User!</span>`;
+            });
+
+            document.getElementById('farm-register-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                console.log('Farm Registration Submitted!');
+                closeModal(document.getElementById('modal-farm-register'));
+                // Here you would typically send the form data to a server
+            });
+            
+            // --- VOICE & LANGUAGE SIMULATION ---
+            const speakButton = document.getElementById('speak-btn');
+            const languageSelectVoice = document.getElementById('language-select-voice');
+            const voiceTextElement = document.getElementById('voice-text');
+            const voiceTranslations = {
+                'en-US': "We are committed to inclusivity. Farmers can interact with the entire platform using voice commands in their own regional language.",
+                'ta-IN': "அனைவரையும் உள்ளடக்கிய சேவையில் நாங்கள் உறுதியாக உள்ளோம். விவசாயிகள் தங்கள் சொந்த பிராந்திய மொழியில் குரல் கட்டளைகளைப் பயன்படுத்தி முழு தளத்துடனும் தொடர்பு கொள்ளலாம்.", // Corrected Tamil
+                'hi-IN': "हम समावेशिता के लिए प्रतिबद्ध हैं। किसान अपनी क्षेत्रीय भाषा में वॉयस कमांड का उपयोग करके पूरे प्लेटफॉर्म के साथ बातचीत कर सकते हैं।"
+            };
+            const updateVoiceText = () => voiceTextElement.textContent = voiceTranslations[languageSelectVoice.value];
+            languageSelectVoice.addEventListener('change', updateVoiceText);
+            updateVoiceText(); // Set initial text
+
+            speakButton.addEventListener('click', () => {
+                const utterance = new SpeechSynthesisUtterance(voiceTextElement.textContent);
+                utterance.lang = languageSelectVoice.value;
+                window.speechSynthesis.speak(utterance);
+            });
+            
+            // --- AI DISEASE SCANNER SIMULATION ---
+            const diseaseDatabase = {
+                tomato: [
+                    { disease: "Late Blight", solution: "Apply copper-based or Mancozeb fungicides." },
+                    { disease: "Early Blight", solution: "Use protective fungicides like Chlorothalonil." },
+                    { disease: "Septoria Leaf Spot", solution: "Ensure proper air circulation and apply fungicides." },
+                    { disease: "Bacterial Spot", solution: "Use copper bactericides and remove infected plants." }
+                ],
+                potato: [
+                    { disease: "Early Blight", solution: "Use protective fungicides and practice crop rotation." },
+                    { disease: "Potato Scab", solution: "Maintain soil pH below 5.2 and ensure consistent moisture." },
+                    { disease: "Late Blight", solution: "Apply fungicides like Mancozeb preventatively." }
+                ],
+                rice: [
+                    { disease: "Rice Blast", solution: "Use resistant varieties and apply fungicides like Tricyclazole." },
+                    { disease: "Bacterial Blight", solution: "Ensure balanced nutrient application, avoid excess nitrogen." },
+                    { disease: "Sheath Blight", solution: "Use fungicides like Propiconazole and maintain proper spacing." }
+                ],
+                maize: [
+                    { disease: "Gray Leaf Spot", solution: "Use resistant hybrids and apply fungicides like Pyraclostrobin." },
+                    { disease: "Common Rust", solution: "Plant resistant varieties; fungicides are rarely needed." }
+                ],
+                grape: [
+                    { disease: "Powdery Mildew", solution: "Apply sulfur-based fungicides or neem oil." },
+                    { disease: "Downy Mildew", solution: "Use fungicides like Mancozeb and improve air circulation." }
+                ]
+            };
+            const cropImageInput = document.getElementById('cropImage');
+            const cropTypeSelect = document.getElementById('cropType');
+
+            cropImageInput.addEventListener('change', () => {
+                const placeholder = document.getElementById('scannerPlaceholder');
+                const loader = document.getElementById('scannerLoader');
+                const resultContainer = document.getElementById('scannerResult');
+
+                if (cropImageInput.files && cropImageInput.files[0]) {
+                    placeholder.classList.add('hidden');
+                    resultContainer.classList.add('hidden');
+                    loader.classList.remove('hidden');
+                    
+                    setTimeout(() => {
+                        const selectedCrop = cropTypeSelect.value;
+                        const possibleDiseases = diseaseDatabase[selectedCrop] || [{ disease: "Unknown", solution: "Please consult a local expert." }];
+                        const randomResult = possibleDiseases[Math.floor(Math.random() * possibleDiseases.length)];
+                        
+                        displayResult(randomResult, resultContainer);
+                        loader.classList.add('hidden');
+                        resultContainer.classList.remove('hidden');
+                    }, 2500);
+                }
+            });
+
+            function displayResult(result, container) {
+                const uploadedImageUrl = URL.createObjectURL(cropImageInput.files[0]);
+                container.innerHTML = `
+                    <div class="flex flex-col md:flex-row gap-4 items-center text-left">
+                        <div class="w-full md:w-1/3"><img src="${uploadedImageUrl}" alt="Crop image" class="rounded-lg w-full object-cover h-32"></div>
+                        <div class="w-full md:w-2/3">
+                            <h4 class="font-bold text-xl mb-2">Analysis Complete</h4>
+                            <div class="bg-white/10 p-3 rounded-lg">
+                               <p><strong class="text-white/80">Disease Detected:</strong> ${result.disease}</p>
+                            </div>
+                            <div class="mt-4 p-4 rounded-lg bg-white text-slate-800 shadow-lg">
+                                <h5 class="font-bold text-lg mb-2 flex items-center"><i data-lucide="shield-check" class="mr-2 text-green-600"></i>Recommendation</h5>
+                                <p>${result.solution}</p>
+                                <button onclick="window.open('https://www.google.com/maps/search/agricultural+supply+shop+near+me', '_blank')" class="w-full mt-3 bg-indigo-500 text-white text-sm py-1.5 rounded-md hover:bg-indigo-600 transition flex items-center justify-center gap-2">
+                                    Locate Nearest Shop <i data-lucide="map-pin" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+                lucide.createIcons();
+            }
+
+             // --- MISC. LOGIC ---
+            function showToast() {
+                const toast = document.getElementById('toast-notification');
+                toast.classList.remove('hidden');
+                setTimeout(() => toast.classList.add('hidden'), 2000);
+            }
+            
+            function populateFarmerList() {
+                const farmers = [
+                    { name: "Ramesh Kumar", location: "Othakkadai", crops: "Tomatoes, Brinjal", avatar: "R" },
+                    { name: "Sita Devi", location: "Tirupparankundram", crops: "Carrots, Greens", avatar: "S" },
+                    { name: "Mani Rathnam", location: "Alanganallur", crops: "Spinach, Lady's Finger", avatar: "M" },
+                    { name: "Viji Pandian", location: "Usilampatti", crops: "Potatoes, Onions", avatar: "V" }
+                ];
+                const container = document.getElementById('farmer-list-container');
+                container.innerHTML = farmers.map(farmer => `
+                    <div class="flex items-center justify-between p-4 border rounded-lg bg-slate-50">
+                        <div class="flex items-center gap-4">
+                            <img src="https://placehold.co/50x50/34d399/ffffff?text=${farmer.avatar}" alt="Farmer" class="w-12 h-12 rounded-full">
+                            <div>
+                                <p class="font-bold">${farmer.name}</p>
+                                <p class="text-sm text-slate-500">${farmer.location} - <span class="font-medium text-slate-600">${farmer.crops}</span></p>
+                            </div>
+                        </div>
+                        <button class="btn-primary py-1.5 px-3 text-sm">View Produce</button>
+                    </div>
+                `).join('');
+                lucide.createIcons();
+            }
+
+
+            document.getElementById('go-to-scanner-btn').addEventListener('click', () => {
+                closeModal(document.getElementById('modal-disease-scanner-info'));
+                document.getElementById('scanner').scrollIntoView({ behavior: 'smooth' });
+            });
+
+            // --- INIT ---
+            setLanguage(localStorage.getItem('preferredLanguage') || 'en');
+            populateFarmerList();
+        });
+    </script>
+</body>
+</html>
